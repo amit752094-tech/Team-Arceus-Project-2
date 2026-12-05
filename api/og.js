@@ -69,7 +69,7 @@ export default function handler(req) {
       flexDirection: 'column',
       justifyContent: 'space-between',
       padding: '54px 64px',
-      background: 'linear-gradient(135deg, #59090f 0%, #8b1118 55%, #b91c1c 100%)',
+      background: 'linear-gradient(135deg, #701037 0%, #9d174d 55%, #be185d 100%)',
       color: '#ffffff',
       fontFamily: 'sans-serif',
     },
@@ -176,7 +176,7 @@ export default function handler(req) {
             {
               padding: '10px 24px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #d92626, #ff8c1a)',
+              background: 'linear-gradient(135deg, #e11d48, #ff8c1a)',
               color: '#ffffff',
               fontWeight: 700,
             },

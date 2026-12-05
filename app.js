@@ -290,11 +290,11 @@
       const meta = CATALOG[activeGameId] || { title: 'JAM DROP' };
       const myName = el.playerNameInput.value.trim() || `Player ${currentHop}`;
 
-      // Background (Red, White & Marmalade)
+      // Background (Strawberry, White & Marmalade)
       const bg = ctx.createLinearGradient(0, 0, 1200, 630);
-      bg.addColorStop(0, '#59090f');
-      bg.addColorStop(0.55, '#8b1118');
-      bg.addColorStop(1, '#b91c1c');
+      bg.addColorStop(0, '#701037');
+      bg.addColorStop(0.55, '#9d174d');
+      bg.addColorStop(1, '#be185d');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 1200, 630);
 
@@ -338,7 +338,7 @@
       ctx.font = '700 84px "Space Grotesk", sans-serif';
       ctx.fillText(`${lastRoundResult.score.toLocaleString()} PTS`, 64, 292);
 
-      ctx.fillStyle = '#ffe4cc';
+      ctx.fillStyle = '#ffe8ef';
       ctx.font = '500 30px "Inter", sans-serif';
       ctx.fillText(`${myName} · Best Combo x${lastRoundResult.bestCombo} · ${meta.extraLabel}: ${lastRoundResult.extraCount}`, 64, 355);
 
@@ -354,7 +354,7 @@
       ctx.fillText('Result in <30s · No sign-up first · Beat my score!', 64, 558);
 
       const btnGrad = ctx.createLinearGradient(890, 520, 1136, 576);
-      btnGrad.addColorStop(0, '#d92626');
+      btnGrad.addColorStop(0, '#e11d48');
       btnGrad.addColorStop(1, '#ff8c1a');
       ctx.fillStyle = btnGrad;
       ctx.beginPath();
