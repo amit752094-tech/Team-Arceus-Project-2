@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arcade Relay — Play &amp; Pass the Challenge | jammie.ai</title>
+  <meta name="description" content="Play Jam Drop, challenge 3 friends in a 4-player viral relay, and join the jammie.ai early-access waitlist." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header class="topbar">
+    <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="brand" aria-label="Visit jammie.ai website">
+      <span class="eq-bars" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </span>
+      <span class="brand-name">jammie<span class="brand-dot">.ai</span></span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="chain-pill" id="headerChainPill" title="4-Friend Viral Relay Progress">
+        <span class="chain-pill-dot"></span>
+        <span id="headerChainText">Relay 1 / 4</span>
+      </div>
+
+      <button type="button" class="icon-btn" id="soundToggleBtn" aria-label="Toggle sound effects" aria-pressed="true">
+        <span id="soundIcon">🔊</span>
+        <span class="btn-label">SFX</span>
+      </button>
+
+      <button type="button" class="waitlist-jump-btn" id="openWaitlistQuickBtn">
+        Join Waitlist
+      </button>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- Challenge Banner (Visible when opened from a friend's link) -->
+    <section class="challenge-banner hidden" id="challengeBanner" aria-live="polite">
+      <div class="challenge-badge" id="challengeHopBadge">PLAYER 2 OF 4</div>
+      <div class="challenge-copy">
+        <p class="challenge-headline" id="challengeHeadline">Friend challenged you to beat 0 pts!</p>
+        <div class="challenge-trail" id="challengeTrail"></div>
+      </div>
+    </section>
+
+    <!-- First-Page Game Hero -->
+    <section class="game-section" aria-label="Playable Arcade Games">
+      <!-- Game Selector Bar -->
+      <nav class="game-tabs" id="gameTabs" aria-label="Select a game">
+        <button type="button" class="game-tab active" data-game="jam">🎵 Jam Drop</button>
+        <button type="button" class="game-tab" data-game="circuit">⚡ Circuit</button>
+        <button type="button" class="game-tab" data-game="blocks">🧱 Blocks</button>
+        <button type="button" class="game-tab" data-game="ladder">🪜 Ladder</button>
+        <button type="button" class="game-tab" data-game="target">🎯 Target</button>
+      </nav>
+
+      <div class="game-header-row">
+        <div class="hud-group">
+          <div class="hud-chip">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="hudScore">0</span>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-label">COMBO</span>
+            <span class="hud-value hud-combo" id="hudCombo">x1</span>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-label">TIME</span>
+            <span class="hud-value" id="hudTime">30s</span>
+          </div>
+        </div>
+
+        <div class="hud-hearts" id="hudHearts" aria-label="Lives remaining">
+          <span class="heart active">♥</span>
+          <span class="heart active">♥</span>
+          <span class="heart active">♥</span>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="gameCanvas" width="840" height="480"></canvas>
+
+        <!-- Start Overlay -->
+        <div class="stage-overlay" id="startOverlay">
+          <div class="overlay-card start-card">
+            <div class="pill-tag" id="startTag">30-SECOND ARCADE CHALLENGE</div>
+            <h1 class="game-title" id="startGameTitle">JAM DROP</h1>
+            <p class="game-subtitle" id="startGameSubtitle">
+              Catch glowing <span class="hl-cyan">Jam Notes</span>, build combos, and dodge <span class="hl-pink">Static Glitches</span>.
+              Pass your score to friends in a 4-player relay!
+            </p>
+            <div class="controls-hint" id="startControlsHint">
+              <span>🖱️ Move Mouse</span>
+              <span>👆 Drag / Touch</span>
+              <span>⌨️ ← → or A / D</span>
+            </div>
+            <button type="button" class="primary-btn pulse-btn" id="startGameBtn">
+              <span>▶ Start Playing</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Post-Game Viral Relay & Waitlist Overlay -->
+        <div class="stage-overlay hidden" id="resultOverlay">
+          <div class="overlay-card result-card">
+            <!-- Step 1: Score + Relay Status -->
+            <div class="result-top">
+              <span class="pill-tag" id="resultStatusTag">ROUND COMPLETE</span>
+              <h2 class="result-score-line">
+                <span id="finalScoreValue">0</span> <small>pts</small>
+              </h2>
+              <p class="result-verdict" id="resultVerdict">Nice jam! Ready to challenge a friend?</p>
+
+              <div class="mini-stats">
+                <span>Best Combo: <strong id="statBestCombo">x1</strong></span>
+                <span><span id="statExtraLabel">Notes Caught</span>: <strong id="statNotesCaught">0</strong></span>
+              </div>
+            </div>
+
+            <!-- 4-Friend Relay Progress Bar -->
+            <div class="relay-tracker" id="relayTracker" aria-label="4-Friend Chain Progress">
+              <div class="relay-node" data-hop="1"><span class="node-num">1</span><span class="node-lbl">You</span></div>
+              <div class="relay-line"></div>
+              <div class="relay-node" data-hop="2"><span class="node-num">2</span><span class="node-lbl">Friend</span></div>
+              <div class="relay-line"></div>
+              <div class="relay-node" data-hop="3"><span class="node-num">3</span><span class="node-lbl">Friend</span></div>
+              <div class="relay-line"></div>
+              <div class="relay-node" data-hop="4"><span class="node-num">4</span><span class="node-lbl">4th</span></div>
+            </div>
+
+            <!-- Share Section (Shown for Hops 1, 2, 3) -->
+            <div class="share-panel" id="sharePanel">
+              <p class="panel-instruction" id="shareInstruction">
+                Send this challenge to <strong>Friend #2</strong> to keep the 4-person chain alive!
+              </p>
+
+              <div class="name-input-row">
+                <input type="text" id="playerNameInput" maxlength="20" placeholder="Your nickname (e.g. Alex)" aria-label="Your nickname" />
+                <button type="button" class="secondary-btn" id="copyLinkBtn">Copy Link</button>
+              </div>
+
+              <div class="share-actions">
+                <button type="button" class="whatsapp-btn" id="whatsappShareBtn">
+                  Share on WhatsApp
+                </button>
+                <button type="button" class="native-share-btn hidden" id="nativeShareBtn">
+                  Share with Friend
+                </button>
+              </div>
+
+              <div class="share-feedback hidden" id="shareFeedback">
+                Link copied! Send it to your friend — or preview the next hop below.
+              </div>
+
+              <div class="post-share-row">
+                <button type="button" class="text-link-btn" id="previewNextHopBtn">
+                  Simulate Friend Opening Link →
+                </button>
+                <button type="button" class="text-link-btn highlight-link" id="goToWaitlistBtn">
+                  Continue to jammie.ai Waitlist →
+                </button>
+              </div>
+            </div>
+
+            <!-- Waitlist Ask Section (Shown after share, or immediately on Hop 4 completion) -->
+            <div class="waitlist-panel hidden" id="waitlistPanel">
+              <div class="waitlist-chain-summary hidden" id="chainLeaderboard"></div>
+
+              <h3 class="waitlist-ask-title" id="waitlistAskTitle">
+                Did you enjoy the game? Want to join the <span class="brand-inline">jammie.ai</span> waitlist?
+              </h3>
+              <p class="waitlist-ask-sub" id="waitlistAskSub">
+                Get early access to jammie.ai — create interactive AI jams and shareable experiences in seconds.
+              </p>
+
+              <div class="waitlist-choice-btns" id="waitlistChoiceBtns">
+                <button type="button" class="primary-btn" id="acceptWaitlistBtn">
+                  Yes, join the waitlist!
+                </button>
+                <button type="button" class="ghost-btn" id="declineWaitlistBtn">
+                  Play Again
+                </button>
+              </div>
+
+              <form class="waitlist-form hidden" id="waitlistForm">
+                <input type="text" id="wlNameInput" required maxlength="50" placeholder="Your name" aria-label="Your name" />
+                <input type="email" id="wlEmailInput" required placeholder="you@example.com" aria-label="Your email address" />
+                <button type="submit" class="primary-btn" id="submitWaitlistBtn">
+                  Reserve My Spot
+                </button>
+              </form>
+
+              <div class="waitlist-success hidden" id="waitlistSuccess">
+                <div class="success-badge">✓ YOU'RE ON THE LIST</div>
+                <p id="waitlistSuccessText">Welcome to jammie.ai! Your early-access spot is reserved.</p>
+                <div class="success-actions">
+                  <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="primary-btn small-btn link-btn">Visit jammie.ai →</a>
+                  <button type="button" class="secondary-btn" id="playAgainAfterWaitlistBtn">Play Again</button>
+                  <button type="button" class="ghost-btn" id="startFreshChainBtn">Start New 4-Friend Chain</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay-footer-actions" id="overlayFooterActions">
+              <button type="button" class="ghost-btn small-btn" id="replayQuickBtn">↻ Play Again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Short Promotion Line right beneath the game (Required by user) -->
+      <div class="promo-strip" id="promoStrip">
+        <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="promo-pill">jammie.ai ↗</a>
+        <p class="promo-text">
+          Powered by <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="promo-brand-link"><strong>jammie.ai</strong></a> — turn ideas into playful AI experiences &amp; music jams with friends.
+          <a href="#waitlist" class="promo-cta" id="promoJoinLink">Join the early-access waitlist →</a>
+        </p>
+        <span class="promo-counter" id="waitlistCounterText">140+ on waitlist</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick Waitlist Modal (if triggered from header or promo link) -->
+  <div class="modal-backdrop hidden" id="quickWaitlistModal" role="dialog" aria-modal="true" aria-labelledby="quickModalTitle">
+    <div class="modal-box">
+      <button type="button" class="modal-close" id="closeQuickModalBtn" aria-label="Close waitlist modal">✕</button>
+      <span class="pill-tag">EARLY ACCESS</span>
+      <h2 id="quickModalTitle">Join the jammie.ai Waitlist</h2>
+      <p class="modal-sub">Enjoyed Jam Drop? Drop your name and email to get early access when jammie.ai launches.</p>
+      <form class="waitlist-form" id="quickWaitlistForm">
+        <input type="text" id="quickWlName" required maxlength="50" placeholder="Your name" aria-label="Your name" />
+        <input type="email" id="quickWlEmail" required placeholder="you@example.com" aria-label="Your email address" />
+        <button type="submit" class="primary-btn">Join jammie.ai Waitlist</button>
+      </form>
+      <div class="waitlist-success hidden" id="quickWaitlistSuccess">
+        <div class="success-badge">✓ SPOT RESERVED</div>
+        <p id="quickWaitlistSuccessMsg">You're on the jammie.ai waitlist!</p>
+        <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="secondary-btn link-btn">Visit jammie.ai →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
