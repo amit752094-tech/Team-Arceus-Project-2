@@ -143,6 +143,18 @@ body {
   color: var(--cyan);
 }
 
+.team-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 0.03em;
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -577,6 +589,38 @@ body {
   background: rgba(16, 185, 129, 0.28);
 }
 
+.linkedin-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 118, 168, 0.28);
+  color: #bae6fd;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.linkedin-btn:hover {
+  background: rgba(14, 118, 168, 0.42);
+}
+
+.card-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.card-btn:hover {
+  background: rgba(251, 191, 36, 0.24);
+}
+
 .native-share-btn {
   flex: 1;
   padding: 10px 14px;
@@ -741,6 +785,7 @@ input[type="email"]:focus {
 
 .share-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 8px;
 }
@@ -931,6 +976,14 @@ input[type="email"]:focus {
   line-height: 1.35;
 }
 
+.live-counters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .promo-counter {
   flex-shrink: 0;
   font-family: var(--font-mono);
@@ -940,6 +993,10 @@ input[type="email"]:focus {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border);
+}
+
+.promo-counter strong {
+  color: var(--cyan);
 }
 
 .promo-text strong {
@@ -1090,12 +1147,21 @@ input[type="email"]:focus {
     gap: 6px;
   }
 
+  .team-badge {
+    display: none;
+  }
+
   .promo-text {
     font-size: 0.8rem;
   }
 
+  .live-counters {
+    width: 100%;
+  }
+
   .promo-counter {
-    display: none;
+    font-size: 0.68rem;
+    padding: 3px 7px;
   }
 }
 

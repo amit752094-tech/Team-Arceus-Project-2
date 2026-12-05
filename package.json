@@ -1,0 +1,9 @@
+{
+  "name": "jammie-arcade-relay-team-arceus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "jammie.ai 5-game viral relay — Team Arceus",
+  "dependencies": {
+    "@vercel/og": "^0.6.3"
+  }
+}

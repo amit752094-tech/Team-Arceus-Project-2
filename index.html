@@ -4,7 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Arcade Relay — Play &amp; Pass the Challenge | jammie.ai</title>
-  <meta name="description" content="Play Jam Drop, challenge 3 friends in a 4-player viral relay, and join the jammie.ai early-access waitlist." />
+  <meta name="description" content="Play Jam Drop, challenge 3 friends in a 4-player viral relay, and join the jammie.ai early-access waitlist (team-arceus)." />
+  <!-- Open Graph / Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="jammie.ai · team-arceus" />
+  <meta property="og:title" content="Arcade Relay — 30-Second Challenge | jammie.ai" />
+  <meta property="og:description" content="Get a result in under 30 seconds — no sign-up first. Challenge friends on WhatsApp or LinkedIn!" />
+  <meta property="og:image" content="/api/og" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://jammie.ai/?ref=team-arceus" />
+  <!-- Twitter / Feed Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Arcade Relay — 30-Second Challenge | jammie.ai" />
+  <meta name="twitter:description" content="Get a result in under 30 seconds — no sign-up first. Challenge friends on WhatsApp or LinkedIn!" />
+  <meta name="twitter:image" content="/api/og" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -18,11 +32,12 @@
   </div>
 
   <header class="topbar">
-    <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="brand" aria-label="Visit jammie.ai website">
+    <a href="https://jammie.ai/?ref=team-arceus&amp;utm_source=arcade-relay&amp;utm_medium=badge" target="_blank" rel="noopener noreferrer" class="brand" aria-label="Visit jammie.ai website">
       <span class="eq-bars" aria-hidden="true">
         <span></span><span></span><span></span><span></span>
       </span>
       <span class="brand-name">jammie<span class="brand-dot">.ai</span></span>
+      <span class="team-badge">team-arceus</span>
     </a>
 
     <div class="topbar-actions">
@@ -150,10 +165,16 @@
 
               <div class="share-actions">
                 <button type="button" class="whatsapp-btn" id="whatsappShareBtn">
-                  Share on WhatsApp
+                  WhatsApp
+                </button>
+                <button type="button" class="linkedin-btn" id="linkedinShareBtn">
+                  LinkedIn
+                </button>
+                <button type="button" class="card-btn" id="shareCardBtn">
+                  🖼️ Share Card
                 </button>
                 <button type="button" class="native-share-btn hidden" id="nativeShareBtn">
-                  Share with Friend
+                  Share
                 </button>
               </div>
 
@@ -203,7 +224,7 @@
                 <div class="success-badge">✓ YOU'RE ON THE LIST</div>
                 <p id="waitlistSuccessText">Welcome to jammie.ai! Your early-access spot is reserved.</p>
                 <div class="success-actions">
-                  <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="primary-btn small-btn link-btn">Visit jammie.ai →</a>
+                  <a href="https://jammie.ai/?ref=team-arceus&amp;utm_source=arcade-relay&amp;utm_medium=waitlist" target="_blank" rel="noopener noreferrer" class="primary-btn small-btn link-btn jammie-waitlist-ext">Visit jammie.ai →</a>
                   <button type="button" class="secondary-btn" id="playAgainAfterWaitlistBtn">Play Again</button>
                   <button type="button" class="ghost-btn" id="startFreshChainBtn">Start New 4-Friend Chain</button>
                 </div>
@@ -219,12 +240,16 @@
 
       <!-- Short Promotion Line right beneath the game (Required by user) -->
       <div class="promo-strip" id="promoStrip">
-        <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="promo-pill">jammie.ai ↗</a>
+        <a href="https://jammie.ai/?ref=team-arceus&amp;utm_source=arcade-relay&amp;utm_medium=badge" target="_blank" rel="noopener noreferrer" class="promo-pill">jammie.ai · team-arceus ↗</a>
         <p class="promo-text">
-          Powered by <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="promo-brand-link"><strong>jammie.ai</strong></a> — turn ideas into playful AI experiences &amp; music jams with friends.
-          <a href="#waitlist" class="promo-cta" id="promoJoinLink">Join the early-access waitlist →</a>
+          Powered by <a href="https://jammie.ai/?ref=team-arceus&amp;utm_source=arcade-relay&amp;utm_medium=promo" target="_blank" rel="noopener noreferrer" class="promo-brand-link"><strong>jammie.ai</strong></a> — turn ideas into playful AI experiences.
+          <a href="https://jammie.ai/?ref=team-arceus&amp;utm_source=arcade-relay&amp;utm_medium=waitlist#waitlist" target="_blank" rel="noopener noreferrer" class="promo-cta" id="promoJoinLink">Join waitlist (team-arceus) →</a>
         </p>
-        <span class="promo-counter" id="waitlistCounterText">140+ on waitlist</span>
+        <div class="live-counters" id="liveCounters" title="Live server counts">
+          <span class="promo-counter"><strong id="liveResultsCount">0</strong> results</span>
+          <span class="promo-counter"><strong id="liveSharesCount">0</strong> shares</span>
+          <span class="promo-counter"><strong id="liveWaitlistCount">0</strong> waitlist</span>
+        </div>
       </div>
     </section>
   </main>
@@ -244,7 +269,7 @@
       <div class="waitlist-success hidden" id="quickWaitlistSuccess">
         <div class="success-badge">✓ SPOT RESERVED</div>
         <p id="quickWaitlistSuccessMsg">You're on the jammie.ai waitlist!</p>
-        <a href="https://jammie.ai" target="_blank" rel="noopener noreferrer" class="secondary-btn link-btn">Visit jammie.ai →</a>
+        <a href="https://jammie.ai/?ref=team-arceus&amp;utm_source=arcade-relay&amp;utm_medium=waitlist" target="_blank" rel="noopener noreferrer" class="secondary-btn link-btn jammie-waitlist-ext">Visit jammie.ai (team-arceus) →</a>
       </div>
     </div>
   </div>

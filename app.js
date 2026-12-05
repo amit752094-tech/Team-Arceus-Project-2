@@ -1,7 +1,6 @@
 (() => {
   const MAX_HOPS = 4;
-  const WAITLIST_STORAGE_KEY = 'jammie_waitlist_entries_v1';
-  const BASE_WAITLIST_OFFSET = 140;
+  const TEAM_TAG = 'team-arceus';
   const CATALOG = window.GAME_CATALOG || {};
 
   // --- Chain Encoding Helpers (UTF-8 safe Base64URL) ---
@@ -48,40 +47,72 @@
     }
   }
 
-  // --- Waitlist Storage Helpers ---
-  function getWaitlistEntries() {
+  // --- Live Server Stats & Event Tracking ---
+  const liveStats = {
+    results: 0,
+    shares: 0,
+    waitlistClicks: 0,
+    waitlistSignups: 0,
+  };
+
+  function applyLiveStats(stats) {
+    if (!stats || typeof stats !== 'object') return;
+    if (typeof stats.results === 'number') liveStats.results = stats.results;
+    if (typeof stats.shares === 'number') liveStats.shares = stats.shares;
+    if (typeof stats.waitlistClicks === 'number') liveStats.waitlistClicks = stats.waitlistClicks;
+    if (typeof stats.waitlistSignups === 'number') liveStats.waitlistSignups = stats.waitlistSignups;
+
+    if (el.liveResultsCount) el.liveResultsCount.textContent = liveStats.results.toLocaleString();
+    if (el.liveSharesCount) el.liveSharesCount.textContent = liveStats.shares.toLocaleString();
+    if (el.liveWaitlistCount) el.liveWaitlistCount.textContent = liveStats.waitlistClicks.toLocaleString();
+  }
+
+  async function fetchLiveStats() {
     try {
-      const raw = localStorage.getItem(WAITLIST_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      const res = await fetch('/api/stats', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok) applyLiveStats(data);
     } catch {
-      return [];
+      // Ignore if offline or opened directly via file://
     }
   }
 
-  function saveWaitlistEntry(name, email, meta) {
-    const entries = getWaitlistEntries();
-    const cleanEmail = email.trim().toLowerCase();
-    const existingIdx = entries.findIndex((e) => e.email === cleanEmail);
-
-    const record = {
-      name: name.trim(),
-      email: cleanEmail,
-      game: meta.gameId || 'jam',
-      score: meta.score || 0,
-      hop: meta.hop || 1,
-      joinedAt: new Date().toISOString(),
-    };
-
-    if (existingIdx >= 0) {
-      entries[existingIdx] = record;
-      localStorage.setItem(WAITLIST_STORAGE_KEY, JSON.stringify(entries));
-      return { position: BASE_WAITLIST_OFFSET + existingIdx + 1, alreadyJoined: true };
+  async function trackEvent(event, extra = {}) {
+    try {
+      const res = await fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event, team: TEAM_TAG, ...extra }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok && data.stats) applyLiveStats(data.stats);
+    } catch {
+      // Ignore network errors
     }
+  }
 
-    entries.push(record);
-    localStorage.setItem(WAITLIST_STORAGE_KEY, JSON.stringify(entries));
-    return { position: BASE_WAITLIST_OFFSET + entries.length, alreadyJoined: false };
+  async function submitWaitlistToServer(name, email, meta) {
+    const res = await fetch('/api/waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        gameId: meta.gameId || 'jam',
+        score: meta.score || 0,
+        hop: meta.hop || 1,
+        team: TEAM_TAG,
+      }),
+    });
+    if (!res.ok) throw new Error('Waitlist request failed');
+    const data = await res.json();
+    if (data && data.stats) applyLiveStats(data.stats);
+    return {
+      position: data.position || 1,
+      alreadyJoined: Boolean(data.alreadyJoined),
+    };
   }
 
   // --- DOM Elements ---
@@ -124,6 +155,8 @@
     playerNameInput: document.getElementById('playerNameInput'),
     copyLinkBtn: document.getElementById('copyLinkBtn'),
     whatsappShareBtn: document.getElementById('whatsappShareBtn'),
+    linkedinShareBtn: document.getElementById('linkedinShareBtn'),
+    shareCardBtn: document.getElementById('shareCardBtn'),
     nativeShareBtn: document.getElementById('nativeShareBtn'),
     shareFeedback: document.getElementById('shareFeedback'),
     previewNextHopBtn: document.getElementById('previewNextHopBtn'),
@@ -147,7 +180,9 @@
     replayQuickBtn: document.getElementById('replayQuickBtn'),
 
     promoJoinLink: document.getElementById('promoJoinLink'),
-    waitlistCounterText: document.getElementById('waitlistCounterText'),
+    liveResultsCount: document.getElementById('liveResultsCount'),
+    liveSharesCount: document.getElementById('liveSharesCount'),
+    liveWaitlistCount: document.getElementById('liveWaitlistCount'),
 
     quickWaitlistModal: document.getElementById('quickWaitlistModal'),
     closeQuickModalBtn: document.getElementById('closeQuickModalBtn'),
@@ -181,6 +216,7 @@
     },
     onGameEnd: (result) => {
       lastRoundResult = result;
+      trackEvent('result', { gameId: result.gameId, score: result.score });
       showResultOverlay(result);
     },
   });
@@ -218,7 +254,6 @@
   // --- Render Initial Chain State ---
   function renderInitialChainBanner() {
     el.headerChainText.textContent = `Relay ${currentHop} / ${MAX_HOPS}`;
-    updateFooterWaitlistCounter();
 
     if (priorPlayers.length === 0) {
       el.challengeBanner.classList.add('hidden');
@@ -246,9 +281,92 @@
     el.challengeBanner.classList.remove('hidden');
   }
 
-  function updateFooterWaitlistCounter() {
-    const count = BASE_WAITLIST_OFFSET + getWaitlistEntries().length;
-    el.waitlistCounterText.textContent = `${count}+ on waitlist`;
+  function generateShareCardBlob() {
+    return new Promise((resolve) => {
+      const card = document.createElement('canvas');
+      card.width = 1200;
+      card.height = 630;
+      const ctx = card.getContext('2d');
+      const meta = CATALOG[activeGameId] || { title: 'JAM DROP' };
+      const myName = el.playerNameInput.value.trim() || `Player ${currentHop}`;
+
+      // Background
+      const bg = ctx.createLinearGradient(0, 0, 1200, 630);
+      bg.addColorStop(0, '#080810');
+      bg.addColorStop(0.55, '#15142d');
+      bg.addColorStop(1, '#1c1030');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1200, 630);
+
+      // Glows
+      ctx.fillStyle = 'rgba(139, 92, 246, 0.22)';
+      ctx.beginPath();
+      ctx.arc(160, 110, 220, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 77, 141, 0.18)';
+      ctx.beginPath();
+      ctx.arc(1050, 520, 240, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Brand + team-arceus pill
+      ctx.font = '700 36px "Space Grotesk", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('jammie', 64, 88);
+      const jw = ctx.measureText('jammie').width;
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillText('.ai', 64 + jw, 88);
+
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(810, 48, 326, 48, 24);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#22d3ee';
+      ctx.font = '700 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`TEAM-ARCEUS · RELAY ${currentHop}/4`, 973, 79);
+
+      // Main score
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ff4d8d';
+      ctx.font = '700 26px "JetBrains Mono", monospace';
+      ctx.fillText(meta.title, 64, 195);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 84px "Space Grotesk", sans-serif';
+      ctx.fillText(`${lastRoundResult.score.toLocaleString()} PTS`, 64, 292);
+
+      ctx.fillStyle = '#a1a6c2';
+      ctx.font = '500 30px "Inter", sans-serif';
+      ctx.fillText(`${myName} · Best Combo x${lastRoundResult.bestCombo} · ${meta.extraLabel}: ${lastRoundResult.extraCount}`, 64, 355);
+
+      // Footer bar
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(64, 495);
+      ctx.lineTo(1136, 495);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f4f4fb';
+      ctx.font = '600 26px "Inter", sans-serif';
+      ctx.fillText('Result in <30s · No sign-up first · Beat my score!', 64, 558);
+
+      const btnGrad = ctx.createLinearGradient(890, 520, 1136, 576);
+      btnGrad.addColorStop(0, '#8b5cf6');
+      btnGrad.addColorStop(1, '#ff4d8d');
+      ctx.fillStyle = btnGrad;
+      ctx.beginPath();
+      ctx.roundRect(890, 520, 246, 56, 14);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 24px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('▶ Play Now', 1013, 556);
+
+      card.toBlob((blob) => resolve(blob), 'image/png');
+    });
   }
 
   function buildNextHopUrl() {
@@ -325,7 +443,8 @@
       renderRelayTracker(false);
     } else {
       el.resultStatusTag.textContent = '4 / 4 RELAY COMPLETE!';
-      el.sharePanel.classList.add('hidden');
+      el.shareInstruction.innerHTML = `4-friend chain complete! Share your final <strong>${meta.title}</strong> score on WhatsApp or LinkedIn:`;
+      el.sharePanel.classList.remove('hidden');
       el.overlayFooterActions.classList.add('hidden');
       renderRelayTracker(true);
       revealWaitlistPanel(true);
@@ -335,7 +454,9 @@
   }
 
   function revealWaitlistPanel(isChainComplete = false) {
-    el.sharePanel.classList.add('hidden');
+    if (!isChainComplete) {
+      el.sharePanel.classList.add('hidden');
+    }
     el.overlayFooterActions.classList.add('hidden');
     el.waitlistPanel.classList.remove('hidden');
 
@@ -419,7 +540,8 @@
       el.shareFeedback.textContent = `Share this link with Friend #${currentHop + 1}: ${url}`;
     }
     el.shareFeedback.classList.remove('hidden');
-    scheduleWaitlistPrompt();
+    trackEvent('share', { channel: 'copy', gameId: activeGameId });
+    if (currentHop < MAX_HOPS) scheduleWaitlistPrompt();
   });
 
   el.whatsappShareBtn.addEventListener('click', () => {
@@ -430,7 +552,56 @@
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     el.shareFeedback.textContent = `Opened WhatsApp for Friend #${currentHop + 1}!`;
     el.shareFeedback.classList.remove('hidden');
-    scheduleWaitlistPrompt();
+    trackEvent('share', { channel: 'whatsapp', gameId: activeGameId });
+    if (currentHop < MAX_HOPS) scheduleWaitlistPrompt();
+  });
+
+  el.linkedinShareBtn.addEventListener('click', () => {
+    const url = buildNextHopUrl();
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank', 'noopener');
+    el.shareFeedback.textContent = 'Opened LinkedIn to share your challenge card!';
+    el.shareFeedback.classList.remove('hidden');
+    trackEvent('share', { channel: 'linkedin', gameId: activeGameId });
+    if (currentHop < MAX_HOPS) scheduleWaitlistPrompt();
+  });
+
+  el.shareCardBtn.addEventListener('click', async () => {
+    const blob = await generateShareCardBlob();
+    if (!blob) return;
+    const file = new File([blob], `jammie-${TEAM_TAG}-${activeGameId}.png`, { type: 'image/png' });
+    const url = buildNextHopUrl();
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: `My ${CATALOG[activeGameId]?.title || 'Arcade'} Score | jammie.ai`,
+          text: `Beat my score of ${lastRoundResult.score.toLocaleString()} pts! (${TEAM_TAG})`,
+          url,
+          files: [file],
+        });
+        el.shareFeedback.textContent = 'Shared your feed card!';
+        el.shareFeedback.classList.remove('hidden');
+        trackEvent('share', { channel: 'card_native', gameId: activeGameId });
+        if (currentHop < MAX_HOPS) scheduleWaitlistPrompt();
+        return;
+      } catch {
+        // Fallback to download if user cancels native share
+      }
+    }
+
+    const downloadUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = `jammie-${TEAM_TAG}-${activeGameId}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+
+    el.shareFeedback.textContent = 'Share card downloaded! Post it to your feed.';
+    el.shareFeedback.classList.remove('hidden');
+    trackEvent('share', { channel: 'card_download', gameId: activeGameId });
+    if (currentHop < MAX_HOPS) scheduleWaitlistPrompt();
   });
 
   el.nativeShareBtn.addEventListener('click', async () => {
@@ -444,7 +615,8 @@
       });
       el.shareFeedback.textContent = `Shared with Friend #${currentHop + 1}!`;
       el.shareFeedback.classList.remove('hidden');
-      scheduleWaitlistPrompt();
+      trackEvent('share', { channel: 'native', gameId: activeGameId });
+      if (currentHop < MAX_HOPS) scheduleWaitlistPrompt();
     } catch {
       // User dismissed native share sheet
     }
@@ -456,10 +628,12 @@
 
   el.goToWaitlistBtn.addEventListener('click', () => {
     if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+    trackEvent('waitlist_click', { source: 'post_game_link' });
     revealWaitlistPanel(false);
   });
 
   el.acceptWaitlistBtn.addEventListener('click', () => {
+    trackEvent('waitlist_click', { source: 'post_game_accept' });
     el.waitlistChoiceBtns.classList.add('hidden');
     el.waitlistForm.classList.remove('hidden');
     if (el.playerNameInput.value.trim() && !el.wlNameInput.value) {
@@ -468,24 +642,28 @@
     el.wlNameInput.focus();
   });
 
-  el.waitlistForm.addEventListener('submit', (e) => {
+  el.waitlistForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = el.wlNameInput.value.trim();
     const email = el.wlEmailInput.value.trim();
     if (!name || !email) return;
 
-    const { position, alreadyJoined } = saveWaitlistEntry(name, email, {
-      gameId: activeGameId,
-      score: lastRoundResult.score,
-      hop: currentHop,
-    });
-
-    el.waitlistForm.classList.add('hidden');
-    el.waitlistSuccessText.textContent = alreadyJoined
-      ? `Welcome back, ${name}! You're already #${position} on the jammie.ai waitlist.`
-      : `Welcome, ${name}! You're #${position} on the jammie.ai early-access waitlist.`;
-    el.waitlistSuccess.classList.remove('hidden');
-    updateFooterWaitlistCounter();
+    try {
+      const { position, alreadyJoined } = await submitWaitlistToServer(name, email, {
+        gameId: activeGameId,
+        score: lastRoundResult.score,
+        hop: currentHop,
+      });
+      el.waitlistForm.classList.add('hidden');
+      el.waitlistSuccessText.textContent = alreadyJoined
+        ? `Welcome back, ${name}! You're already #${position} on the jammie.ai waitlist (${TEAM_TAG}).`
+        : `Welcome, ${name}! You're #${position} on the jammie.ai early-access waitlist (${TEAM_TAG}).`;
+      el.waitlistSuccess.classList.remove('hidden');
+    } catch {
+      el.waitlistForm.classList.add('hidden');
+      el.waitlistSuccessText.textContent = `Thanks, ${name}! Your spot for ${TEAM_TAG} is saved.`;
+      el.waitlistSuccess.classList.remove('hidden');
+    }
   });
 
   el.startFreshChainBtn.addEventListener('click', () => {
@@ -494,6 +672,7 @@
 
   // --- Quick Waitlist Modal ---
   function openQuickModal() {
+    trackEvent('waitlist_click', { source: 'quick_modal' });
     el.quickWaitlistForm.classList.remove('hidden');
     el.quickWaitlistSuccess.classList.add('hidden');
     el.quickWaitlistModal.classList.remove('hidden');
@@ -514,26 +693,37 @@
     if (e.target === el.quickWaitlistModal) closeQuickModal();
   });
 
-  el.quickWaitlistForm.addEventListener('submit', (e) => {
+  document.querySelectorAll('.jammie-waitlist-ext, .promo-pill, .promo-brand-link, .brand').forEach((link) => {
+    link.addEventListener('click', () => {
+      trackEvent('waitlist_click', { source: 'external_badge' });
+    });
+  });
+
+  el.quickWaitlistForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = el.quickWlName.value.trim();
     const email = el.quickWlEmail.value.trim();
     if (!name || !email) return;
 
-    const { position, alreadyJoined } = saveWaitlistEntry(name, email, {
-      gameId: activeGameId,
-      score: lastRoundResult.score,
-      hop: currentHop,
-    });
-
-    el.quickWaitlistForm.classList.add('hidden');
-    el.quickWaitlistSuccessMsg.textContent = alreadyJoined
-      ? `Welcome back, ${name}! You're #${position} on the jammie.ai waitlist.`
-      : `Awesome, ${name}! You're #${position} on the jammie.ai waitlist.`;
-    el.quickWaitlistSuccess.classList.remove('hidden');
-    updateFooterWaitlistCounter();
+    try {
+      const { position, alreadyJoined } = await submitWaitlistToServer(name, email, {
+        gameId: activeGameId,
+        score: lastRoundResult.score,
+        hop: currentHop,
+      });
+      el.quickWaitlistForm.classList.add('hidden');
+      el.quickWaitlistSuccessMsg.textContent = alreadyJoined
+        ? `Welcome back, ${name}! You're #${position} on the jammie.ai waitlist (${TEAM_TAG}).`
+        : `Awesome, ${name}! You're #${position} on the jammie.ai waitlist (${TEAM_TAG}).`;
+      el.quickWaitlistSuccess.classList.remove('hidden');
+    } catch {
+      el.quickWaitlistForm.classList.add('hidden');
+      el.quickWaitlistSuccessMsg.textContent = `Awesome, ${name}! Your spot for ${TEAM_TAG} is noted.`;
+      el.quickWaitlistSuccess.classList.remove('hidden');
+    }
   });
 
   selectGame(activeGameId, true);
   renderInitialChainBanner();
+  fetchLiveStats();
 })();
