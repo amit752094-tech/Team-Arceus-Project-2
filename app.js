@@ -290,72 +290,72 @@
       const meta = CATALOG[activeGameId] || { title: 'JAM DROP' };
       const myName = el.playerNameInput.value.trim() || `Player ${currentHop}`;
 
-      // Background (Strawberry, White & Marmalade)
+      // Background (White & Marmalade)
       const bg = ctx.createLinearGradient(0, 0, 1200, 630);
-      bg.addColorStop(0, '#701037');
-      bg.addColorStop(0.55, '#9d174d');
-      bg.addColorStop(1, '#be185d');
+      bg.addColorStop(0, '#ffffff');
+      bg.addColorStop(0.55, '#fff7ed');
+      bg.addColorStop(1, '#ffedd5');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, 1200, 630);
 
       // Glows
-      ctx.fillStyle = 'rgba(255, 140, 26, 0.25)';
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.14)';
       ctx.beginPath();
       ctx.arc(160, 110, 220, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.12)';
       ctx.beginPath();
       ctx.arc(1050, 520, 240, 0, Math.PI * 2);
       ctx.fill();
 
       // Brand + team-arceus pill
       ctx.font = '700 36px "Space Grotesk", sans-serif';
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#7c2d12';
       ctx.fillText('jammie', 64, 88);
       const jw = ctx.measureText('jammie').width;
-      ctx.fillStyle = '#ffb347';
+      ctx.fillStyle = '#ea580c';
       ctx.fillText('.ai', 64 + jw, 88);
 
-      ctx.fillStyle = 'rgba(255, 140, 26, 0.22)';
-      ctx.strokeStyle = 'rgba(255, 179, 71, 0.65)';
+      ctx.fillStyle = '#fff7ed';
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.45)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.roundRect(810, 48, 326, 48, 24);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#c2410c';
       ctx.font = '700 20px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.fillText(`TEAM-ARCEUS · RELAY ${currentHop}/4`, 973, 79);
 
       // Main score
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffb347';
+      ctx.fillStyle = '#ea580c';
       ctx.font = '700 26px "JetBrains Mono", monospace';
       ctx.fillText(meta.title, 64, 195);
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#7c2d12';
       ctx.font = '700 84px "Space Grotesk", sans-serif';
       ctx.fillText(`${lastRoundResult.score.toLocaleString()} PTS`, 64, 292);
 
-      ctx.fillStyle = '#ffe8ef';
+      ctx.fillStyle = '#c2410c';
       ctx.font = '500 30px "Inter", sans-serif';
       ctx.fillText(`${myName} · Best Combo x${lastRoundResult.bestCombo} · ${meta.extraLabel}: ${lastRoundResult.extraCount}`, 64, 355);
 
       // Footer bar
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.24)';
       ctx.beginPath();
       ctx.moveTo(64, 495);
       ctx.lineTo(1136, 495);
       ctx.stroke();
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#7c2d12';
       ctx.font = '600 26px "Inter", sans-serif';
       ctx.fillText('Result in <30s · No sign-up first · Beat my score!', 64, 558);
 
       const btnGrad = ctx.createLinearGradient(890, 520, 1136, 576);
-      btnGrad.addColorStop(0, '#e11d48');
-      btnGrad.addColorStop(1, '#ff8c1a');
+      btnGrad.addColorStop(0, '#f97316');
+      btnGrad.addColorStop(1, '#ea580c');
       ctx.fillStyle = btnGrad;
       ctx.beginPath();
       ctx.roundRect(890, 520, 246, 56, 14);

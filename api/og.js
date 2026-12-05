@@ -69,8 +69,8 @@ export default function handler(req) {
       flexDirection: 'column',
       justifyContent: 'space-between',
       padding: '54px 64px',
-      background: 'linear-gradient(135deg, #701037 0%, #9d174d 55%, #be185d 100%)',
-      color: '#ffffff',
+      background: 'linear-gradient(135deg, #ffffff 0%, #fff7ed 55%, #ffedd5 100%)',
+      color: '#7c2d12',
       fontFamily: 'sans-serif',
     },
     [
@@ -94,8 +94,8 @@ export default function handler(req) {
               letterSpacing: '-0.02em',
             },
             [
-              el('span', { color: '#ffffff' }, 'jammie'),
-              el('span', { color: '#ffb347' }, '.ai'),
+              el('span', { color: '#7c2d12' }, 'jammie'),
+              el('span', { color: '#ea580c' }, '.ai'),
             ]
           ),
           el(
@@ -105,9 +105,9 @@ export default function handler(req) {
               alignItems: 'center',
               padding: '10px 22px',
               borderRadius: '999px',
-              background: 'rgba(255, 140, 26, 0.22)',
-              border: '2px solid rgba(255, 179, 71, 0.65)',
-              color: '#ffffff',
+              background: '#fff7ed',
+              border: '2px solid rgba(234, 88, 12, 0.45)',
+              color: '#c2410c',
               fontSize: '22px',
               fontWeight: 700,
             },
@@ -130,7 +130,7 @@ export default function handler(req) {
             {
               fontSize: '26px',
               fontWeight: 700,
-              color: '#ffb347',
+              color: '#ea580c',
               letterSpacing: '0.12em',
             },
             gameTitle
@@ -141,7 +141,7 @@ export default function handler(req) {
               fontSize: '68px',
               fontWeight: 800,
               lineHeight: 1.08,
-              color: '#ffffff',
+              color: '#7c2d12',
             },
             headline
           ),
@@ -149,7 +149,7 @@ export default function handler(req) {
             'div',
             {
               fontSize: '30px',
-              color: '#ffe4cc',
+              color: '#c2410c',
               lineHeight: 1.35,
             },
             subline
@@ -164,10 +164,10 @@ export default function handler(req) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderTop: '1px solid rgba(255,255,255,0.24)',
+          borderTop: '1px solid rgba(234, 88, 12, 0.24)',
           paddingTop: '24px',
           fontSize: '24px',
-          color: '#ffe4cc',
+          color: '#c2410c',
         },
         [
           el('span', {}, 'Lands straight on the toy · Result in <30s'),
@@ -176,7 +176,7 @@ export default function handler(req) {
             {
               padding: '10px 24px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #e11d48, #ff8c1a)',
+              background: 'linear-gradient(135deg, #f97316, #ea580c)',
               color: '#ffffff',
               fontWeight: 700,
             },
